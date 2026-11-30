@@ -97,7 +97,7 @@ input::placeholder,textarea::placeholder{color:#9aa5a0}
   <h2>1단계. 교사 구분 <i class="req">*</i></h2>
   <div class="routes" id="catBtns">
     <button type="button" data-cat="subject"><b>교과 교사</b></button>
-    <button type="button" data-cat="fixed"><b>비교과·특수·진로 교사</b><span>담당 업무가 정해진 교사입니다.</span></button>
+    <button type="button" data-cat="fixed"><b>비교과·특수 교사</b><span>담당 업무가 정해진 교사입니다.</span></button>
     <button type="button" data-cat="head"><b>부장 예정자</b><span>2027학년도 부장 예정 교사입니다.</span></button>
   </div>
   <div id="staffQ" class="hide">
@@ -289,9 +289,10 @@ const noHr = () => !!(subj() && subj().fixed);          // 업무 고정: 담임
 const noExp = () => !!(subj() && subj().exp===false);  // 업무·담임 경력 입력 생략
 const noTask = () => !!(subj() && subj().task===false); // 2026 담당업무 입력 생략
 const hrN = () => noHr() ? 0 : Math.min(3, hrGrades().length);
+const HEAD_ONLY = x => x.group==="진로";   // 진로교사는 진로상담부장 고정 → 부장 예정자 화면에서만 발령교과로 나옴
 function renderSubjects(){   // 발령교과 목록을 구분(교과·특수·비교과)별로 묶어 표시
   const sel=$("subject"), cur=sel.value, groups=[];
-  SUBJECTS().filter(x=> S.cat==="subject" ? !x.fixed : S.cat==="fixed" ? x.fixed : true).forEach(x=>{ let g=groups.find(y=>y.name===x.group); if(!g){ g={name:x.group,items:[]}; groups.push(g); } g.items.push(x.name); });
+  SUBJECTS().filter(x=> S.cat==="subject" ? !x.fixed : S.cat==="fixed" ? (x.fixed && !HEAD_ONLY(x)) : true).forEach(x=>{ let g=groups.find(y=>y.name===x.group); if(!g){ g={name:x.group,items:[]}; groups.push(g); } g.items.push(x.name); });
   sel.innerHTML=`<option value="">교과 선택</option>`+groups.map(g=>`<optgroup label="${esc(g.name)}">${g.items.map(n=>`<option${n===cur?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`).join("");
 }
 const headDepts = () => CFG.depts.map(d=>d.name);
@@ -484,7 +485,7 @@ function renderSummary(){
   const el=$("summary"); if(!el || STEP!==7) return;
   const d=collectAll();
   const row=(k,v)=>`<tr><td>${k}</td><td>${v||"-"}</td></tr>`;
-  const routeLabel = ROUTE==="head"?"부장 예정자":`${S.cat==="fixed"?"비교과·특수·진로 교사":"교과 교사"} · ${ROUTE==="school"?"옥빛중 재직":ROUTE==="transfer"?"전입·신규":"-"}`;
+  const routeLabel = ROUTE==="head"?"부장 예정자":`${S.cat==="fixed"?"비교과·특수 교사":"교과 교사"} · ${ROUTE==="school"?"옥빛중 재직":ROUTE==="transfer"?"전입·신규":"-"}`;
   let h=`<table class="sum">${row("교사 구분",esc(routeLabel))}${row("성명",esc(d.name))}${row("생년월일",esc(d.birth))}${row("소지자격",esc(d.license))}${row("발령교과",esc(d.subject))}${row("주소",esc(d.address))}${row("휴대폰",esc(d.phone))}${row("교육 경력",d.careerYears?esc(d.careerYears)+"년":"")}${row("본교 발령일",esc(d.arrivalDate))}${row("2026 근무교",esc(d.prev.school))}${row("2026 담당업무",esc(d.prev.task))}${row("업무 경력",esc(d.career))}${row("담임 경력",`중 ${esc(d.hrMid)}년 · 고 ${esc(d.hrHigh)}년`)}`;
   if(d.headPlanned) h+=row("2027 업무",esc(d.headDept)+" 부장 예정");
   else h+=row("우선 희망",esc(d.prio))+row("담임 지망",(d.hrPicks||[]).map(esc).join(" › "))+row("비담임 지망",(d.nonPicks||[]).map(p=>esc(p.dept+(p.task?" – "+p.task:""))).join(" › "))+row("부장 희망",d.wantHead?esc(d.wantHead)+((d.headPicks||[]).filter(Boolean).length?" ("+(d.headPicks||[]).filter(Boolean).map(esc).join(", ")+")":""):"-");
