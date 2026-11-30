@@ -239,7 +239,7 @@ function renderBoard(group){
       const a=ASG[d.name], isMine=a&&a.group===group&&a.key===key&&(group!=="비담임"||a.task===p.task);
       const cls=["cd", isMine?"mine":a?"taken":"", SEL===d.name?"sel":"", q&&String(d.name).includes(q)?"hit":""].join(" ");
       return `<div class="${cls}" data-n="${esc(d.name)}">${chip(p)}<span class="nm">${esc(d.name)}</span>${p.task?`<span class="tk">${esc(nl2(key,p.task))}</span>`:"<span></span>"}
-        <span class="sub">${esc(d.subject||"")} · 경력 ${esc(d.careerYears||0)}년${d.staff&&d.staff!=="본교"?" · 전입·신규":""}${a&&!isMine?` · ${esc(asgLabel(a))} 배정`:""}</span></div>`;
+        <span class="sub">${esc(d.subject||"")} · 경력 ${esc(d.careerYears||0)}년${d.staff&&d.staff!=="본교"?" · 2027 전입·신규":""}${a&&!isMine?` · ${esc(asgLabel(a))} 배정`:""}</span></div>`;
     }).join("");
     return `<div class="col"><h3>${esc(key)}<small>${st.q?`정원 ${st.q} · `:""}우1 ${st.first} · 희망 ${items.length} · 배정 ${mine.length}</small></h3><div class="list">${cards||`<div class="empty">희망자 없음</div>`}</div></div>`;
   }).join("");
@@ -253,7 +253,7 @@ function renderList(){
   $("view").innerHTML=`<div class="bar" style="border-bottom:none;background:transparent"><button class="btn primary" id="printAll">전체 출력</button><button class="btn primary" id="printSel">선택 출력</button><span class="muted" style="font-size:12.5px;color:var(--muted)">1인당 A4 1쪽 · 인쇄 창에서 "머리글과 바닥글" 끄기</span></div>
   <div class="tablewrap"><table class="t"><thead><tr><th><input type="checkbox" id="all"></th><th>성명</th><th>교과</th><th>구분</th><th>경력</th><th>우선 희망</th><th>담임 지망</th><th>비담임 지망</th><th>부장 지망</th><th>배정</th><th></th></tr></thead><tbody>`+
   rows.map(d=>{ const i=ROWS.indexOf(d);
-    return `<tr data-n="${esc(d.name)}"><td><input type="checkbox" class="sel" data-i="${i}"></td><td>${esc(d.name)}</td><td>${esc(d.subject)}</td><td>${d.staff==="본교"?"본교":"전입·신규"}</td><td>${esc(d.careerYears||0)}년</td><td>${esc(isPlanned(d)?"부장 예정":summary(d))}</td>
+    return `<tr data-n="${esc(d.name)}"><td><input type="checkbox" class="sel" data-i="${i}"></td><td>${esc(d.name)}</td><td>${esc(d.subject)}</td><td>${d.staff==="본교"?"2026 본교":"2027 전입·신규"}</td><td>${esc(d.careerYears||0)}년</td><td>${esc(isPlanned(d)?"부장 예정":summary(d))}</td>
     <td class="l">${(d.hrPicks||[]).filter(Boolean).map(esc).join(" › ")}</td><td class="l">${(d.nonPicks||[]).filter(p=>p&&p.dept).map(p=>esc(nl2(p.dept,p.task))).join(" › ")}</td><td class="l">${(d.headPicks||[]).filter(Boolean).map(esc).join(" › ")||"-"}</td>
     <td>${esc(isHead(d)?headLabel(d):asgLabel(ASG[d.name]))}</td><td style="white-space:nowrap">${isPlanned(d)?"":`<button class="btn${isHead(d)?" on":""}" data-h="${i}" title="부장으로 확정하면 담임·비담임 보드와 통계에서 빠집니다">부장</button>`} <button class="btn" data-p="${i}">출력</button></td></tr>`; }).join("")+`</tbody></table></div>`;
   $("all").onchange=e=>document.querySelectorAll(".sel").forEach(c=>c.checked=e.target.checked);
@@ -283,7 +283,7 @@ function renderSide(){
   const opts=[];
   ["담임","비담임"].forEach(g=>prefs(d,g).forEach(p=>{ if(p) opts.push({group:g,key:p.key,task:p.task||"",p}); }));
   s.innerHTML=`<button class="close" id="closeSide" title="닫기">×</button>
-   <h2>${esc(d.name)}</h2><div class="muted">${esc(d.subject||"")} · ${d.staff==="본교"?"본교 재직":"전입·신규"} · 교육경력 ${esc(d.careerYears||0)}년</div>
+   <h2>${esc(d.name)}</h2><div class="muted">${esc(d.subject||"")} · ${d.staff==="본교"?"2026학년도 본교 재직":"2027학년도 전입·신규"} · 교육경력 ${esc(d.careerYears||0)}년</div>
    <dl><dt>2026 근무</dt><dd>${esc(pv.school||"")} ${esc(pv.task||d.cur||"")}</dd>
    <dt>업무 경력</dt><dd>${esc(d.career||"")}</dd>
    <dt>담임 경력</dt><dd>${(+d.hrMid===0&&+d.hrHigh===0)?"없음":`중 ${esc(d.hrMid)}년 · 고 ${esc(d.hrHigh)}년`}</dd>
@@ -317,7 +317,7 @@ function meetingHTML(){
     return `<tr><td>${esc(key)}${g==="담임"?" 담임":g==="부장"?" 부장":""}</td><td class="c">${st.q||""}</td><td>${tA}</td><td>${tB}</td><td>${tC}</td><td>${st.assigned.map(d=>esc(d.name)+(ASG[d.name].task?`(${esc(nl2(ASG[d.name].key,ASG[d.name].task))})`:"")).join(", ")}</td><td class="c">${st.first} / ${st.q||"-"}</td></tr>`;
   }).join("")).join("");
   const T=POOL().map(d=>{ n++; const a=ASG[d.name];
-    return `<tr><td class="c">${n}</td><td>${esc(d.name)}</td><td class="c">${esc(d.subject||"")}</td><td class="c">${d.staff==="본교"?"본교":"전입·신규"}</td><td class="c">${esc(d.careerYears||0)}</td><td class="c">${esc(prioOf(d))}</td>
+    return `<tr><td class="c">${n}</td><td>${esc(d.name)}</td><td class="c">${esc(d.subject||"")}</td><td class="c">${d.staff==="본교"?"2026 본교":"2027 전입·신규"}</td><td class="c">${esc(d.careerYears||0)}</td><td class="c">${esc(prioOf(d))}</td>
     <td>${(d.hrPicks||[]).filter(Boolean).map(esc).join(" › ")}</td><td>${(d.nonPicks||[]).filter(p=>p&&p.dept).map(p=>esc(nl2(p.dept,p.task))).join(" › ")}</td><td>${esc(d.career||"")}</td><td>${esc(asgLabel(a))}</td></tr>`; }).join("");
   const today=new Date().toLocaleDateString("ko-KR");
   return `<div class="mt"><h2>${YEAR}학년도 업무분장 희망 현황 — 자리별</h2><p class="mtm">${today} · 제출 ${ROWS.length}명(부장 예정 ${ROWS.filter(isHead).length}명 제외) · ${["담임","비담임"].map(g=>{ const x=seatGap(g); return x.missing.length?`${g} 정원 미입력, 우선 희망 ${x.want}명`:`${g} ${x.seats}자리, 우선 희망 ${x.want}명(${x.diff>0?x.diff+"명 초과":x.diff<0?(-x.diff)+"자리 남음":"일치"})`; }).join(" · ")} · 우1·우2 = 우선 희망 1·2지망, 우3·차1 = 중간, 차2·차3 = 낮음</p>
