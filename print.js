@@ -80,7 +80,7 @@ function renderForm(d) {
   const nonPick = i => { const p = (d.nonPicks || [])[i] || {}; return p.dept ? esc(p.dept + (p.task ? " – " + p.task : "")) : ""; };
   const t = d.transfer || {};
   const pv = d.prev || { school: t.is ? t.school : SCHOOL, grade: t.grade || "", task: t.is ? t.task : d.cur };
-  const staffLabel = d.staff === "본교" ? "본교 재직" : d.staff ? "전입·신규" : "";
+  const staffLabel = d.staff === "본교" ? `${YEAR - 1}학년도 본교 재직` : d.staff ? `${YEAR}학년도 전입·신규` : "";
   const agree = d.consent === "동의";
   const prio = d.prio || (d.groupRank || []).find(g => g === "담임" || g === "비담임") || "";
   const rk = g => g === "부장" ? (d.headClosed ? "해당 없음" : d.wantHead ? d.wantHead : (d.headPicks || []).some(Boolean) ? "희망" : "비희망") : (!prio ? "" : g === prio ? "우선" : "차선");
@@ -89,7 +89,7 @@ function renderForm(d) {
 <div class="pf">
  <div class="page">
   <h1>${YEAR}학년도 담임 및 업무분장 희망 조사서</h1>
-  <p class="subt">교사 구분 : &nbsp; ${HP ? "부장 예정자" : `<span class="box">${d.staff === "본교" ? "✓" : ""}</span> 본교 재직교사 &nbsp;&nbsp;&nbsp; <span class="box">${d.staff && d.staff !== "본교" ? "✓" : ""}</span> 전입·신규교사`}</p>
+  <p class="subt">교사 구분 : &nbsp; ${HP ? "부장 예정자" : `<span class="box">${d.staff === "본교" ? "✓" : ""}</span> ${YEAR - 1}학년도 본교 재직교사 &nbsp;&nbsp;&nbsp; <span class="box">${d.staff && d.staff !== "본교" ? "✓" : ""}</span> ${YEAR}학년도 전입·신규교사`}</p>
   <table>
    <colgroup><col style="width:13%"><col style="width:20%"><col style="width:12%"><col style="width:15%"><col style="width:12%"><col style="width:28%"></colgroup>
    <tr><td class="h">성명</td><td class="c">${esc(d.name)}</td><td class="h">생년월일</td><td class="c">${esc(d.birth)}</td><td class="h">소지자격</td><td class="c">${esc(d.license)}</td></tr>
