@@ -92,9 +92,9 @@ function renderForm(d) {
   <p class="subt">교사 구분 : &nbsp; ${HP ? "부장 예정자" : `<span class="box">${d.staff === "본교" ? "✓" : ""}</span> ${YEAR - 1}학년도 본교 재직교사 &nbsp;&nbsp;&nbsp; <span class="box">${d.staff && d.staff !== "본교" ? "✓" : ""}</span> ${YEAR}학년도 전입·신규교사`}</p>
   <table>
    <colgroup><col style="width:13%"><col style="width:20%"><col style="width:12%"><col style="width:15%"><col style="width:12%"><col style="width:28%"></colgroup>
-   <tr><td class="h">성명</td><td class="c">${esc(d.name)}</td><td class="h">생년월일</td><td class="c">${esc(d.birth)}</td><td class="h">소지자격</td><td class="c">${esc(d.license)}</td></tr>
-   <tr><td class="h">발령교과</td><td class="c">${esc(d.subject)}</td><td class="h">휴대폰</td><td class="c" colspan="3">${esc(d.phone)}</td></tr>
+   <tr><td class="h">성명</td><td class="c">${esc(d.name)}</td><td class="h">생년월일</td><td class="c">${esc(d.birth)}</td><td class="h">휴대폰</td><td class="c">${esc(d.phone)}</td></tr>
    <tr><td class="h">주소</td><td colspan="5">${esc(d.address)}</td></tr>
+   <tr><td class="h">소지자격</td><td class="c" colspan="3">${esc(d.license)}</td><td class="h">발령교과</td><td class="c">${esc(d.subject)}</td></tr>
    <tr><td class="h">교육 경력</td><td class="c">${HP ? "-" : esc(d.careerYears) + " 년"}</td><td class="h">본교 발령일</td><td class="c" colspan="3">${HP ? "-" : esc(d.arrivalDate)}</td></tr>
    <tr><td class="h">근무교<br><span class="sm2">(${YEAR - 1}학년도)</span></td><td class="c">${HP ? "-" : esc(pv.school)}</td><td class="h">담당업무<br><span class="sm2">(${YEAR - 1}학년도)</span></td><td colspan="3" class="c">${esc(pv.task || "-")}</td></tr>
    <tr><td class="h" rowspan="2">주요 경력</td><td class="h">업무 경력</td><td colspan="4">${careerTxt}</td></tr>
