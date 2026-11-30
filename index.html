@@ -27,6 +27,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .note{font-size:13px;color:var(--muted);margin:6px 0 0}
 .ox{display:flex;gap:8px;margin:2px 0 10px}
 .ox button{flex:1;line-height:1.3;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:16px;cursor:pointer}
+.ox button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}
 .ox button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .q{font-weight:700;font-size:15px;margin:14px 0 4px}
 .q:first-child{margin-top:0}
@@ -101,8 +102,9 @@ input::placeholder,textarea::placeholder{color:#9aa5a0}
     <button type="button" data-cat="head"><b>부장 예정자</b><span>2027학년도 부장 예정 교사입니다.</span></button>
   </div>
   <div id="staffQ" class="hide">
-    <div class="q">2026학년도 근무 <i class="req">*</i></div>
-    <div class="ox" id="staffOx"><button type="button" data-staff="school">옥빛중 재직</button><button type="button" data-staff="transfer">전입·신규</button></div>
+    <div class="q">지금 옥빛중학교에서 근무하고 있나요? <i class="req">*</i></div>
+    <div class="ox" id="staffOx"><button type="button" data-staff="school">옥빛중 재직<small>지금 옥빛중 근무<br>(2026년 전입·신규 포함)</small></button><button type="button" data-staff="transfer">2027 전입·신규<small>2027년 3월에<br>옥빛중으로 오는 교사</small></button></div>
+    <p class="note" style="margin-top:0">※ 2026학년도에 옥빛중으로 전입하거나 신규 발령을 받은 선생님은 <b>옥빛중 재직</b>을 고릅니다.</p>
   </div>
   <div class="nav"><button class="btn next" id="next1" type="button">다음 →</button></div>
   <div class="stepmsg" id="msg-1"></div>
@@ -356,7 +358,7 @@ function showStep(n){
   const m=$("msg-"+n); if(m) m.innerHTML="";
 }
 function stepErrors(n){
-  if(n===1) return !S.cat?["교사 구분을 선택하세요."]: (S.cat!=="head" && !ROUTE)?["2026학년도 근무(옥빛중 재직 / 전입·신규)를 선택하세요."]:[];
+  if(n===1) return !S.cat?["교사 구분을 선택하세요."]: (S.cat!=="head" && !ROUTE)?["지금 옥빛중 근무 여부(옥빛중 재직 / 2027 전입·신규)를 선택하세요."]:[];
   const d=collectAll();
   if(n===2){ const E=[];
     [["name","성명"],["birth","생년월일"],["license","소지자격"],["subject","발령교과"],["address","주소"],["phone","휴대폰번호"]].forEach(([k,l])=>{ if(!d[k]) E.push(`${l}을(를) 입력하세요.`); });
@@ -485,7 +487,7 @@ function renderSummary(){
   const el=$("summary"); if(!el || STEP!==7) return;
   const d=collectAll();
   const row=(k,v)=>`<tr><td>${k}</td><td>${v||"-"}</td></tr>`;
-  const routeLabel = ROUTE==="head"?"부장 예정자":`${S.cat==="fixed"?"비교과·특수 교사":"교과 교사"} · ${ROUTE==="school"?"옥빛중 재직":ROUTE==="transfer"?"전입·신규":"-"}`;
+  const routeLabel = ROUTE==="head"?"부장 예정자":`${S.cat==="fixed"?"비교과·특수 교사":"교과 교사"} · ${ROUTE==="school"?"옥빛중 재직":ROUTE==="transfer"?"2027 전입·신규":"-"}`;
   let h=`<table class="sum">${row("교사 구분",esc(routeLabel))}${row("성명",esc(d.name))}${row("생년월일",esc(d.birth))}${row("소지자격",esc(d.license))}${row("발령교과",esc(d.subject))}${row("주소",esc(d.address))}${row("휴대폰",esc(d.phone))}${row("교육 경력",d.careerYears?esc(d.careerYears)+"년":"")}${row("본교 발령일",esc(d.arrivalDate))}${row("2026 근무교",esc(d.prev.school))}${row("2026 담당업무",esc(d.prev.task))}${row("업무 경력",esc(d.career))}${row("담임 경력",`중 ${esc(d.hrMid)}년 · 고 ${esc(d.hrHigh)}년`)}`;
   if(d.headPlanned) h+=row("2027 업무",esc(d.headDept)+" 부장 예정");
   else h+=row("우선 희망",esc(d.prio))+row("담임 지망",(d.hrPicks||[]).map(esc).join(" › "))+row("비담임 지망",(d.nonPicks||[]).map(p=>esc(p.dept+(p.task?" – "+p.task:""))).join(" › "))+row("부장 희망",d.wantHead?esc(d.wantHead)+((d.headPicks||[]).filter(Boolean).length?" ("+(d.headPicks||[]).filter(Boolean).map(esc).join(", ")+")":""):"-");
