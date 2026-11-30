@@ -38,7 +38,8 @@ const PRINT_CSS = `
 .pf .subt{text-align:center;font-size:13.5px;margin:4px 0 10px}
 .pf table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12.5px}
 .pf td{border:1px solid #000;padding:5px 6px;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
-.pf td.h{background:#f0f0f0;text-align:center;font-weight:700}
+.pf td.h{background:#efefef;text-align:center;font-weight:700}
+.pf,.pf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pf td.c{text-align:center}
 .pf .sm2{font-size:10.5px;font-weight:500}
 .pf td.rk{font-size:14px;font-weight:700}
