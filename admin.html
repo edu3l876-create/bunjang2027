@@ -83,7 +83,7 @@ table.t tr:hover td{background:#f6faf8;cursor:pointer}
 </head>
 <body>
 <header>
-  <h1>2027 담임 및 업무분장 희망 조사 — 배정 보드</h1>
+  <h1>2027 업무분장 희망 조사 — 배정 보드</h1>
   <div class="kpi hide" id="kpi"></div>
   <span id="sync" style="font-size:12px;opacity:.85"></span>
   <button class="btn hide" id="meetBtn">회의 자료 출력</button>
@@ -320,9 +320,9 @@ function meetingHTML(){
     return `<tr><td class="c">${n}</td><td>${esc(d.name)}</td><td class="c">${esc(d.subject||"")}</td><td class="c">${d.staff==="본교"?"본교":"전입·신규"}</td><td class="c">${esc(d.careerYears||0)}</td><td class="c">${esc(prioOf(d))}</td>
     <td>${(d.hrPicks||[]).filter(Boolean).map(esc).join(" › ")}</td><td>${(d.nonPicks||[]).filter(p=>p&&p.dept).map(p=>esc(nl2(p.dept,p.task))).join(" › ")}</td><td>${esc(d.career||"")}</td><td>${esc(asgLabel(a))}</td></tr>`; }).join("");
   const today=new Date().toLocaleDateString("ko-KR");
-  return `<div class="mt"><h2>${YEAR}학년도 담임 및 업무분장 희망 현황 — 자리별</h2><p class="mtm">${today} · 제출 ${ROWS.length}명(부장 예정 ${ROWS.filter(isHead).length}명 제외) · ${["담임","비담임"].map(g=>{ const x=seatGap(g); return x.missing.length?`${g} 정원 미입력, 우선 희망 ${x.want}명`:`${g} ${x.seats}자리, 우선 희망 ${x.want}명(${x.diff>0?x.diff+"명 초과":x.diff<0?(-x.diff)+"자리 남음":"일치"})`; }).join(" · ")} · 우1·우2 = 우선 희망 1·2지망, 우3·차1 = 중간, 차2·차3 = 낮음</p>
+  return `<div class="mt"><h2>${YEAR}학년도 업무분장 희망 현황 — 자리별</h2><p class="mtm">${today} · 제출 ${ROWS.length}명(부장 예정 ${ROWS.filter(isHead).length}명 제외) · ${["담임","비담임"].map(g=>{ const x=seatGap(g); return x.missing.length?`${g} 정원 미입력, 우선 희망 ${x.want}명`:`${g} ${x.seats}자리, 우선 희망 ${x.want}명(${x.diff>0?x.diff+"명 초과":x.diff<0?(-x.diff)+"자리 남음":"일치"})`; }).join(" · ")} · 우1·우2 = 우선 희망 1·2지망, 우3·차1 = 중간, 차2·차3 = 낮음</p>
   <table><thead><tr><th style="width:13%">자리</th><th style="width:5%">정원</th><th>우1·우2</th><th>우3·차1</th><th>차2·차3</th><th style="width:15%">1차안</th><th style="width:7%">우1 / 정원</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="mt"><h2>${YEAR}학년도 담임 및 업무분장 희망 현황 — 교사별</h2><p class="mtm">${today} · 부장 예정 ${ROWS.filter(isHead).length}명 제외 · 개인정보(주소·연락처·생년월일)와 희망 사유는 포함하지 않았습니다. 회의 후 회수합니다.</p>
+  <div class="mt"><h2>${YEAR}학년도 업무분장 희망 현황 — 교사별</h2><p class="mtm">${today} · 부장 예정 ${ROWS.filter(isHead).length}명 제외 · 개인정보(주소·연락처·생년월일)와 희망 사유는 포함하지 않았습니다. 회의 후 회수합니다.</p>
   <table><thead><tr><th>번호</th><th>성명</th><th>교과</th><th>구분</th><th>경력</th><th>우선</th><th>담임 지망</th><th>비담임 지망</th><th>업무 경력</th><th>1차안</th></tr></thead><tbody>${T}</tbody></table></div>`;
 }
 const MEET_CSS=`@page{size:A4 landscape;margin:10mm}

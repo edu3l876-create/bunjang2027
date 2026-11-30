@@ -1,4 +1,4 @@
-/* 옥빛중 2027 담임 및 업무분장 희망 조사서 — 공통 설정 및 출력 양식 */
+/* 옥빛중 2027 업무분장 희망 조사서 — 공통 설정 및 출력 양식 */
 const SCHOOL = "옥빛중학교";
 const YEAR = 2027;
 
@@ -88,7 +88,7 @@ function renderForm(d) {
   return `
 <div class="pf">
  <div class="page">
-  <h1>${YEAR}학년도 담임 및 업무분장 희망 조사서</h1>
+  <h1>${YEAR}학년도 업무분장 희망 조사서</h1>
   <p class="subt">교사 구분 : &nbsp; ${HP ? "부장 예정자" : `<span class="box">${d.staff === "본교" ? "✓" : ""}</span> ${YEAR - 1}학년도 본교 재직교사 &nbsp;&nbsp;&nbsp; <span class="box">${d.staff && d.staff !== "본교" ? "✓" : ""}</span> ${YEAR}학년도 전입·신규교사`}</p>
   <table>
    <colgroup><col style="width:13%"><col style="width:20%"><col style="width:12%"><col style="width:15%"><col style="width:12%"><col style="width:28%"></colgroup>
@@ -120,7 +120,7 @@ function renderForm(d) {
    &nbsp; ( 동의 <span class="box">${agree ? "✓" : ""}</span> &nbsp; 미동의 <span class="box">${d.consent === "미동의" ? "✓" : ""}</span> )</p>
   </div>
   <div class="sig">
-   <div>위와 같이 ${YEAR}학년도 담임 및 업무분장 희망 조사서를 작성하여 제출합니다.</div>
+   <div>위와 같이 ${YEAR}학년도 업무분장에 대한 희망 사항을 제출합니다.</div>
    <div class="r">${fmtDate(d.submittedAt)}</div>
    <div class="r">작성자 &nbsp; 성명 &nbsp; <b>${esc(d.name)}</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명 또는 인)</div>
   </div>
