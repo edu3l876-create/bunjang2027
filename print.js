@@ -38,11 +38,11 @@ const PRINT_CSS = `
 .pf .subt{text-align:center;font-size:13.5px;margin:4px 0 10px}
 .pf table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12.5px}
 .pf td{border:1px solid #000;padding:5px 6px;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
-.pf td.h{background:#efefef;text-align:center;font-weight:700}
+.pf td.h{background:#e6e6e6;text-align:center;font-weight:700}
 .pf,.pf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pf td.c{text-align:center}
 .pf .sm2{font-size:10.5px;font-weight:500}
-.pf td.rk{font-size:14px;font-weight:700}
+.pf td.rk{font-size:13px;font-weight:400}
 .pf td.tall{height:150px;vertical-align:top}
 .pf .small{font-size:11px;color:#333}
 .pf .sig{margin-top:10px;font-size:13.5px;line-height:1.9}
