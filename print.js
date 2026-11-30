@@ -120,7 +120,7 @@ function renderForm(d) {
    &nbsp; ( 동의 <span class="box">${agree ? "✓" : ""}</span> &nbsp; 미동의 <span class="box">${d.consent === "미동의" ? "✓" : ""}</span> )</p>
   </div>
   <div class="sig">
-   <div>위와 같이 ${YEAR}학년도 업무분장에 대한 희망 사항을 제출합니다.</div>
+   <div>위와 같이 ${YEAR}학년도 업무분장 희망 조사서를 제출합니다.</div>
    <div class="r">${fmtDate(d.submittedAt)}</div>
    <div class="r">작성자 &nbsp; 성명 &nbsp; <b>${esc(d.name)}</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (서명 또는 인)</div>
   </div>
