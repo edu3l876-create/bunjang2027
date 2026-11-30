@@ -128,13 +128,27 @@ input::placeholder,textarea::placeholder{color:#9aa5a0}
   <div class="stepmsg" id="msg-2"></div>
 </section>
 
-<!-- 3단계: 경력 -->
+<!-- 3단계: 근무 사항 -->
 <section class="card step" id="step-3">
-  <h2>3단계. 경력</h2>
+  <h2>3단계. 근무 사항 <i class="req">*</i></h2>
   <div class="grid">
     <label class="f">교육 경력 (합계, 년) <i class="req">*</i><input id="careerYears" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 12"></label>
     <label class="f hide" id="arrivalWrap">본교 발령일 <i class="req">*</i><input id="arrivalDate" type="text" inputmode="numeric" maxlength="10" placeholder="예: 2027-03-01 (숫자만 입력)"></label>
   </div>
+  <div class="q" id="prevTitle">2026학년도 근무교 및 담당업무</div>
+  <p class="note" id="staffNeed" style="margin:0">※ 2단계에서 근무 구분을 먼저 선택하세요.</p>
+  <div id="prevWrap" class="grid hide">
+    <label class="chk full hide" id="noSchoolWrap"><input type="checkbox" id="noSchool"> 2026학년도 근무교 없음</label>
+    <label class="f full" id="pSchoolWrap">근무교<input id="pSchool" placeholder="예: OO중학교"></label>
+    <label class="f full">담당업무<input id="pTask" placeholder="예: 2-3 담임, 학생부장, 1·2학년 성적"></label>
+  </div>
+  <div class="nav"><button class="btn" id="prev3" type="button">← 이전</button><button class="btn next" id="next3" type="button">다음 →</button></div>
+  <div class="stepmsg" id="msg-3"></div>
+</section>
+
+<!-- 4단계: 경력 -->
+<section class="card step" id="step-4">
+  <h2>4단계. 경력</h2>
   <div id="expBlock">
   <div class="q">업무 경력 <i class="req">*</i></div>
   <label class="chk" style="margin-bottom:6px"><input type="checkbox" id="noCareer"> 업무 경력 없음</label>
@@ -148,19 +162,6 @@ input::placeholder,textarea::placeholder{color:#9aa5a0}
   </div>
   </div>
   <div id="noExpMsg" class="status ok hide" style="margin:6px 0 10px"></div>
-  <div class="nav"><button class="btn" id="prev3" type="button">← 이전</button><button class="btn next" id="next3" type="button">다음 →</button></div>
-  <div class="stepmsg" id="msg-3"></div>
-</section>
-
-<!-- 4단계: 2026학년도 근무교 및 담당업무 -->
-<section class="card step" id="step-4">
-  <h2>4단계. 2026학년도 근무교 및 담당업무 <i class="req">*</i></h2>
-  <p class="note" id="staffNeed" style="margin:0">※ 1단계에서 교사 구분을 먼저 선택하세요.</p>
-  <div id="prevWrap" class="grid hide">
-    <label class="chk full hide" id="noSchoolWrap"><input type="checkbox" id="noSchool"> 2026학년도 근무교 없음</label>
-    <label class="f full" id="pSchoolWrap">근무교<input id="pSchool" placeholder="예: OO중학교"></label>
-    <label class="f full">담당업무<input id="pTask" placeholder="예: 2-3 담임, 학생부장, 1·2학년 성적"></label>
-  </div>
   <div class="nav"><button class="btn" id="prev4" type="button">← 이전</button><button class="btn next" id="next4" type="button">다음 →</button></div>
   <div class="stepmsg" id="msg-4"></div>
 </section>
@@ -262,7 +263,7 @@ let CFG = DEFAULT_CONFIG;
 let ROUTE = "";            // "head" | "school" | "transfer"
 let STEP = 1, MAXSTEP = 1;
 let headCheckState = "idle";   // idle | checking | ok | notfound | error
-const STEP_TITLES = {1:"인적 사항",2:"교사 구분",3:"경력",4:"2026 근무",5:"희망 업무",6:"사유·동의",7:"확인·제출"};
+const STEP_TITLES = {1:"인적 사항",2:"교사 구분",3:"근무 사항",4:"경력",5:"희망 업무",6:"사유·동의",7:"확인·제출"};
 
 const $ = id => document.getElementById(id);
 const S = { staff:"", headStaff:"", planned:false, headDept:"", prio:"", wantHead:"", consent:"", heads:[], headPicks:["","",""], hrPicks:["","",""], nonPicks:[{dept:"",task:""},{dept:"",task:""},{dept:"",task:""}] };
@@ -336,9 +337,9 @@ function renderPicks(){
 }
 
 /* ===== 단계 이동 ===== */
-const HEAD_SKIP=[3,4];   // 부장 예정자는 3단계(경력)·4단계(근무교) 생략
+const HEAD_SKIP=[3,4];   // 부장 예정자는 3단계(근무 사항)·4단계(경력) 생략
 const fixedSchool = () => S.cat==="fixed" && ROUTE==="school";   // 업무 고정 + 옥빛중 재직: 근무교·담당업무를 물을 필요 없음
-const skipStep = i => (ROUTE==="head" && HEAD_SKIP.includes(i)) || (S.cat==="fixed" && i===5) || (fixedSchool() && i===4);
+const skipStep = i => (ROUTE==="head" && HEAD_SKIP.includes(i)) || (S.cat==="fixed" && i===5) || (noExp() && i===4);   // 업무 고정 교과는 경력 단계 생략
 const simple = () => ROUTE==="head" || S.cat==="fixed";
 function renderSteps(){
   const w=$("steps"); w.innerHTML="";
@@ -375,15 +376,14 @@ function stepErrors(n){
     if(!d.careerYears) E.push("교육 경력을 입력하세요.");
     if(!d.arrivalDate) E.push("본교 발령일을 입력하세요.");
     else if(badDate(d.arrivalDate)) E.push("본교 발령일을 확인하세요. (예: 2027-03-01)");
-    if(!noExp() && !d.career) E.push("업무 경력을 입력하세요. (없으면 '업무 경력 없음' 체크)");
-    if(!noExp() && (d.hrMid===""||d.hrHigh==="")) E.push("담임 경력(중학교, 고등학교)을 입력하세요. (없으면 '담임 경력 없음' 체크, 한쪽만 없으면 0)");
+    if(S.staff && !fixedSchool()){
+      if(!d.prev.school) E.push("2026학년도 근무교를 입력하세요. (없으면 '없음')");
+      else if(d.prev.school!=="없음" && !d.prev.task && !noTask()) E.push("2026학년도 담당업무를 입력하세요.");
+    } else if(!S.staff && ROUTE!=="head") E.push("2단계에서 근무 구분을 먼저 선택하세요.");
     return E; }
   if(n===4){ const E=[];
-    if(ROUTE==="head" && !S.staff) E.push("2026학년도 근무 구분(본교 재직 / 전입·신규)을 선택하세요.");
-    if(S.staff){
-      if(!d.prev.school) E.push("2026학년도 근무교를 입력하세요. (없으면 '없음')");
-      else if(d.prev.school!=="없음" && !d.prev.task && !noTask() && !fixedSchool()) E.push("2026학년도 담당업무를 입력하세요.");
-    } else if(ROUTE!=="head") E.push("교사 구분을 먼저 선택하세요.");
+    if(!noExp() && !d.career) E.push("업무 경력을 입력하세요. (없으면 '업무 경력 없음' 체크)");
+    if(!noExp() && (d.hrMid===""||d.hrHigh==="")) E.push("담임 경력(중학교, 고등학교)을 입력하세요. (없으면 '담임 경력 없음' 체크, 한쪽만 없으면 0)");
     return E; }
   if(n===5){
     if(ROUTE==="head") return S.planned?[]:["부장 예정자 확인이 필요합니다. 1단계 성명을 확인하거나 담당자에게 문의하세요."];
@@ -513,7 +513,7 @@ function update(){
   $("headClosedMsg").classList.toggle("hide", !closed); $("headOx").classList.toggle("hide", closed); $("headReq").classList.toggle("hide", closed); 
   $("headNote").textContent = openHeads().length>0 && openHeads().length<=3 ? `(공석: ${openHeads().join(", ")})` : "";
   $("headPicks").classList.toggle("hide", closed || S.wantHead!=="희망");
-  $("staffNeed").classList.toggle("hide", !!S.staff); $("prevWrap").classList.toggle("hide", !S.staff); $("careerWrap").classList.toggle("hide",$("noCareer").checked); $("hrWrap").classList.toggle("hide",$("noHR").checked);
+  $("staffNeed").classList.toggle("hide", !!S.staff); $("prevWrap").classList.toggle("hide", !S.staff || fixedSchool()); $("prevTitle").classList.toggle("hide", !S.staff || fixedSchool()); $("careerWrap").classList.toggle("hide",$("noCareer").checked); $("hrWrap").classList.toggle("hide",$("noHR").checked);
   const isN=S.staff==="전입·신규", none=isN&&$("noSchool").checked;
   $("noSchoolWrap").classList.toggle("hide", !isN); $("pSchoolWrap").classList.toggle("hide", none); $("pTask").closest("label").classList.toggle("hide", none || noTask());
   const ps=$("pSchool"); if(S.staff==="본교"){ ps.value=SCHOOL; ps.disabled=true; } else if(ps.disabled){ ps.disabled=false; ps.value=""; } $("arrivalWrap").classList.toggle("hide", !S.staff && ROUTE!=="head");
